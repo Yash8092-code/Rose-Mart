@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Employee Check-In</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 to-sky-100 text-slate-900 p-4">
+
+  <div class="w-full max-w-2xl bg-white shadow-2xl rounded-2xl p-6 space-y-6">
+    <!-- Header / Clock -->
+    <div class="space-y-1 text-center">
+      <h1 class="text-3xl font-bold">Employee Attendance</h1>
+      <p class="text-sm text-slate-600">Mark your daily check-in and check-out with live location.</p>
+      <p id="clock" class="mt-2 text-xl font-mono text-sky-700"></p>
+    </div>
+
+    <!-- Login Section -->
+    <div id="loginSection" class="space-y-4">
+      <p class="text-center text-sm text-slate-600">
+        Enter your <span class="font-semibold">Employee ID</span> or <span class="font-semibold">Mobile Number</span>
+      </p>
+
+      <input id="employeeInput"
+             type="text"
+             placeholder="e.g. EMP001 or 98XXXXXXXX"
+             class="w-full rounded-xl border border-slate-300 px-3 py-2 outline-none focus:ring-1 focus:ring-sky-500" />
+
+      <button id="loginBtn"
+              class="w-full rounded-xl bg-sky-600 text-white py-2.5 font-medium hover:bg-sky-700 transition">
+        Continue
+      </button>
+    </div>
+
+    <!-- Attendance Section -->
+    <div id="attendanceSection" class="hidden space-y-5">
+      <!-- Employee Info -->
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <p class="text-lg font-semibold">
+            Welcome, <span id="empName" class="text-sky-700"></span>
+          </p>
+          <p class="text-xs text-slate-500">
+            Your attendance will be saved for admin review.
+          </p>
+        </div>
+        <button
+          id="logoutBtn"
+          class="text-xs px-3 py-1 rounded-full border border-slate-300 text-slate-500 hover:bg-slate-100 transition"
+        >
+          Logout
+        </button>
+      </div>
+
+      <!-- Check-in / Check-out buttons -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <button id="checkInBtn"
+                class="w-full rounded-xl bg-emerald-600 text-white py-3 font-semibold hover:bg-emerald-700 transition">
+          ✅ Check In
+        </button>
+
+        <button id="checkOutBtn"
+                class="w-full rounded-xl bg-rose-600 text-white py-3 font-semibold hover:bg-rose-700 transition">
+          🔻 Check Out
+        </button>
+      </div>
+
+      <p id="statusMessage" class="text-center text-sm text-slate-700 min-h-[2rem]"></p>
+
+      <!-- Attendance History -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold">Your Attendance History</h2>
+          <p class="text-xs text-slate-500">Latest records for your ID.</p>
+        </div>
+
+        <div class="overflow-x-auto max-h-64 rounded-xl border border-slate-200">
+          <table class="min-w-full text-sm">
+            <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
+              <tr>
+                <th class="px-3 py-2 text-left">Date</th>
+                <th class="px-3 py-2 text-left">Check-in</th>
+                <th class="px-3 py-2 text-left">Check-out</th>
+                <th class="px-3 py-2 text-left">Location</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody" class="divide-y divide-slate-100">
+              <!-- rows via JS -->
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-slate-500">
+          Note: This history is stored locally in this browser until a backend is connected.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="checkin.js"></script>
+</body>
+</html>

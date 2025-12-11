@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mart Attendance – Admin Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Tailwind CDN (class-based dark mode) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    };
+  </script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-sky-100 text-lg dark:from-neutral-900 dark:via-neutral-900 dark:to-slate-900 dark:text-neutral-100">
+  <div class="w-full px-6 py-6 space-y-4">
+    <!-- Top bar / header -->
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h1 class="text-4xl font-semibold tracking-tight">
+          Admin Panel – Mart Attendance
+        </h1>
+        <p class="text-sm text-slate-600 dark:text-neutral-400">
+          Monitor daily status, manage employees, and export attendance.
+        </p>
+        <div class="inline-flex items-center gap-2 rounded-full bg-slate-900 text-slate-100 text-xs px-3 py-1 dark:bg-neutral-800">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]"></span>
+          <span>Admin Mode • v1 (Frontend demo)</span>
+        </div>
+      </div>
+
+      <button
+        id="themeToggle"
+        class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-800/90 px-4 py-2 text-sm font-medium shadow-sm hover:shadow-md transition"
+      >
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark mode</span>
+      </button>
+    </header>
+
+    <!-- Tabs (Daily is first now) -->
+    <nav class="flex flex-wrap gap-2 bg-white/80 dark:bg-neutral-900/80 border border-slate-200 dark:border-neutral-800 rounded-2xl px-3 py-2 shadow-sm">
+      <button
+        class="tab-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition text-slate-800 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800"
+        data-tab="daily"
+        aria-selected="true"
+      >
+        📅 Daily Status
+      </button>
+
+      <button
+        class="tab-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800"
+        data-tab="attendance"
+        aria-selected="false"
+      >
+        <span>📊 Attendance History</span>
+        <span
+          id="attCount"
+          class="inline-flex items-center justify-center rounded-full bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100 text-[11px] px-2 py-0.5"
+        >0</span>
+      </button>
+
+      <button
+        class="tab-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800"
+        data-tab="employees"
+        aria-selected="false"
+      >
+        <span>👥 Employees</span>
+        <span
+          id="empCount"
+          class="inline-flex items-center justify-center rounded-full bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100 text-[11px] px-2 py-0.5"
+        >0</span>
+      </button>
+
+      <button
+        class="tab-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800"
+        data-tab="settings"
+        aria-selected="false"
+      >
+        ⚙️ Settings
+      </button>
+    </nav>
+
+    <!-- ===== Daily Status Tab (DEFAULT) ===== -->
+    <section
+      id="tab-daily"
+      class="tab-panel bg-white/90 dark:bg-neutral-900/90 border border-slate-200 dark:border-neutral-800 rounded-2xl shadow-md p-5 space-y-4"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-semibold">Daily Status</h2>
+          <p class="text-sm text-slate-600 dark:text-neutral-400">
+            Quickly check who is present or absent on a specific date.
+          </p>
+        </div>
+      </div>
+
+      <!-- Overview cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-2xl bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-sky-500/10 border border-emerald-500/30 px-4 py-3">
+          <p class="text-xs font-medium text-emerald-500 uppercase tracking-wide">Present</p>
+          <p id="dailyPresentCount" class="text-3xl font-semibold mt-1">0</p>
+          <p class="text-xs text-slate-600 dark:text-neutral-400 mt-1">
+            Employees who have at least one check-in on this date.
+          </p>
+        </div>
+        <div class="rounded-2xl bg-gradient-to-r from-rose-500/10 via-rose-500/5 to-orange-500/10 border border-rose-500/30 px-4 py-3">
+          <p class="text-xs font-medium text-rose-400 uppercase tracking-wide">Absent</p>
+          <p id="dailyAbsentCount" class="text-3xl font-semibold mt-1">0</p>
+          <p class="text-xs text-slate-600 dark:text-neutral-400 mt-1">
+            Employees with no attendance record on this date.
+          </p>
+        </div>
+        <div class="rounded-2xl bg-gradient-to-r from-slate-500/10 via-slate-500/5 to-indigo-500/10 border border-slate-400/40 px-4 py-3">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Employees</p>
+          <p id="dailyTotalCount" class="text-3xl font-semibold mt-1">0</p>
+          <p class="text-xs text-slate-600 dark:text-neutral-400 mt-1">
+            Active employees in your mart.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div class="space-y-3">
+          <div>
+            <label for="statusDate" class="block text-xs mb-1">Select date</label>
+            <input
+              id="statusDate"
+              type="date"
+              class="w-full rounded-xl border border-slate-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-900 px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-sky-500"
+            />
+          </div>
+
+          <button
+            id="checkStatusBtn"
+            class="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-neutral-700 bg-white/80 dark:bg-neutral-900 text-sm font-semibold px-4 py-2 shadow-sm hover:shadow-md transition"
+          >
+            🔍 Show Status
+          </button>
+
+          <p class="text-xs text-slate-600 dark:text-neutral-400">
+            A user is marked <strong>Present</strong> if they have at least one attendance record on that date.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">Employees for selected date</h3>
+          <div class="overflow-x-auto max-h-72 rounded-xl border border-slate-200 dark:border-neutral-800">
+            <table class="min-w-full text-sm">
+              <thead class="bg-slate-100/80 dark:bg-neutral-800/70 text-xs uppercase tracking-wide text-slate-600 dark:text-neutral-400">
+                <tr>
+                  <th class="px-3 py-2 text-left">#</th>
+                  <th class="px-3 py-2 text-left">Name</th>
+                  <th class="px-3 py-2 text-left">User ID</th>
+                  <th class="px-3 py-2 text-left">Status</th>
+                </tr>
+              </thead>
+              <tbody
+                id="dailyStatusBody"
+                class="divide-y divide-slate-100 dark:divide-neutral-800"
+              >
+                <!-- rows via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Attendance Tab ===== -->
+    <section
+      id="tab-attendance"
+      class="tab-panel hidden bg-white/90 dark:bg-neutral-900/90 border border-slate-200 dark:border-neutral-800 rounded-2xl shadow-md p-5 space-y-4"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-semibold flex items-center gap-2">
+            Attendance History
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-neutral-400">
+            Export to Excel / CSV or review all records.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <!-- Export controls -->
+        <div class="space-y-3">
+          <div>
+            <label for="exportRange" class="block text-xs font-medium mb-1">
+              Export range
+            </label>
+            <select
+              id="exportRange"
+              class="w-full rounded-xl border border-slate-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-900 px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-sky-500"
+            >
+              <option value="all">All records</option>
+              <option value="today">Today</option>
+              <option value="month">This month</option>
+              <option value="year">This year</option>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="exportBtn"
+                class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-emerald-500 text-white text-sm font-semibold px-4 py-2 shadow-md hover:shadow-lg transition"
+              >
+                ⬇️ Export (CSV / Excel)
+              </button>
+              <span class="text-xs text-slate-600 dark:text-neutral-400">
+                CSV opens directly in Excel.
+              </span>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mt-1">
+              <span class="px-2 py-1 rounded-full border border-slate-200 dark:border-neutral-700 text-xs">Date</span>
+              <span class="px-2 py-1 rounded-full border border-slate-200 dark:border-neutral-700 text-xs">Name</span>
+              <span class="px-2 py-1 rounded-full border border-slate-200 dark:border-neutral-700 text-xs">User ID</span>
+              <span class="px-2 py-1 rounded-full border border-slate-200 dark:border-neutral-700 text-xs">Check-in</span>
+              <span class="px-2 py-1 rounded-full border border-slate-200 dark:border-neutral-700 text-xs">Check-out</span>
+              <span class="px-2 py-1 rounded-full border border-slate-200 dark:border-neutral-700 text-xs">Location</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today summary -->
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">
+            Quick Snapshot (Today)
+          </h3>
+          <div id="todaySummary" class="flex flex-wrap gap-2 text-xs">
+            <!-- chips via JS -->
+          </div>
+          <p class="text-xs text-slate-600 dark:text-neutral-400">
+            Data is currently stored in your browser’s <strong>localStorage</strong>. Later, connect this to your backend.
+          </p>
+        </div>
+      </div>
+
+      <!-- Attendance table -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-neutral-800">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-100/80 dark:bg-neutral-800/70 text-xs uppercase tracking-wide text-slate-600 dark:text-neutral-400">
+            <tr>
+              <th class="px-3 py-2 text-left">#</th>
+              <th class="px-3 py-2 text-left">Date</th>
+              <th class="px-3 py-2 text-left">Name</th>
+              <th class="px-3 py-2 text-left">User ID</th>
+              <th class="px-3 py-2 text-left">Check-in</th>
+              <th class="px-3 py-2 text-left">Check-out</th>
+              <th class="px-3 py-2 text-left">Location</th>
+            </tr>
+          </thead>
+          <tbody
+            id="attendanceTableBody"
+            class="divide-y divide-slate-100 dark:divide-neutral-800"
+          >
+            <!-- rows via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== Employees Tab ===== -->
+    <section
+      id="tab-employees"
+      class="tab-panel hidden bg-white/90 dark:bg-neutral-900/90 border border-slate-200 dark:border-neutral-800 rounded-2xl shadow-md p-5 space-y-4"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-semibold">Employees</h2>
+          <p class="text-sm text-slate-600 dark:text-neutral-400">
+            Add / remove employees and view their details.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <!-- Add form -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-semibold">Add new employee</h3>
+
+          <div>
+            <label for="empName" class="block text-xs mb-1">Name</label>
+            <input
+              id="empName"
+              type="text"
+              placeholder="e.g. Yash Thakur"
+              class="w-full rounded-xl border border-slate-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-900 px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-sky-500"
+            />
+          </div>
+
+          <div>
+            <label for="empId" class="block text-xs mb-1">User ID / Employee ID</label>
+            <input
+              id="empId"
+              type="text"
+              placeholder="e.g. EMP001"
+              class="w-full rounded-xl border border-slate-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-900 px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-sky-500"
+            />
+          </div>
+
+          <div>
+            <label for="empPhone" class="block text-xs mb-1">Mobile number (optional)</label>
+            <input
+              id="empPhone"
+              type="text"
+              placeholder="e.g. 98xxxxxxxx"
+              class="w-full rounded-xl border border-slate-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-900 px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-sky-500"
+            />
+          </div>
+
+          <button
+            id="addEmpBtn"
+            class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-emerald-500 text-white text-sm font-semibold px-4 py-2 shadow-md hover:shadow-lg transition"
+          >
+            ➕ Add Employee
+          </button>
+
+          <p class="text-xs text-slate-600 dark:text-neutral-400">
+            These employees will later be tied to QR codes and the attendance app.
+          </p>
+        </div>
+
+        <!-- Employee list -->
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">Employee list</h3>
+          <div class="overflow-x-auto max-h-72 rounded-xl border border-slate-200 dark:border-neutral-800">
+            <table class="min-w-full text-sm">
+              <thead class="bg-slate-100/80 dark:bg-neutral-800/70 text-xs uppercase tracking-wide text-slate-600 dark:text-neutral-400">
+                <tr>
+                  <th class="px-3 py-2 text-left">#</th>
+                  <th class="px-3 py-2 text-left">Name</th>
+                  <th class="px-3 py-2 text-left">User ID</th>
+                  <th class="px-3 py-2 text-left">Phone</th>
+                  <th class="px-3 py-2 text-right"></th>
+                </tr>
+              </thead>
+              <tbody
+                id="employeeTableBody"
+                class="divide-y divide-slate-100 dark:divide-neutral-800"
+              >
+                <!-- rows via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Settings Tab ===== -->
+    <section
+      id="tab-settings"
+      class="tab-panel hidden bg-white/90 dark:bg-neutral-900/90 border border-slate-200 dark:border-neutral-800 rounded-2xl shadow-md p-5 space-y-4"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-semibold">Settings & Tools</h2>
+          <p class="text-sm text-slate-600 dark:text-neutral-400">
+            Danger zone: clear attendance history from this browser.
+          </p>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-600 dark:text-neutral-400">
+        <strong>Clear All History:</strong> This will remove all attendance records stored in
+        <em>this browser’s</em> localStorage. Use only if you have backups elsewhere or are just testing.
+      </p>
+
+      <button
+        id="clearHistoryBtn"
+        class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 text-white text-sm font-semibold px-4 py-2 shadow-md hover:shadow-lg transition"
+      >
+        🧹 Clear All Attendance History
+      </button>
+
+      <p class="text-xs text-slate-600 dark:text-neutral-400">
+        Later, when you have a backend (Node.js / Django / etc.), this button should call an API like
+        <code class="bg-slate-100 dark:bg-neutral-800 px-1 rounded">POST /admin/attendance/clear</code>.
+      </p>
+    </section>
+  </div>
+
+  <!-- App logic -->
+  <script src="app.js"></script>
+</body>
+</html>
